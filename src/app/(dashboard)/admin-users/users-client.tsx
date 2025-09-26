@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/toast";
 
 type Item = { id: string; name: string; email: string; role: "system" | "admin"; isActive: boolean; createdAt: string };
 
@@ -12,6 +13,7 @@ export default function AdminUsersClient({ initialItems, meId }: { initialItems:
   const [error, setError] = useState<string | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState<null | Item>(null);
+  const { show } = useToast();
 
   const refresh = async () => {
     const res = await fetch("/api/admin-users");
@@ -29,6 +31,7 @@ export default function AdminUsersClient({ initialItems, meId }: { initialItems:
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || "创建失败");
     await refresh();
+    show({ type: "success", message: "创建成功" });
   };
 
   const updateUser = async (id: string, patch: Partial<Item> & { password?: string }) => {
@@ -41,6 +44,7 @@ export default function AdminUsersClient({ initialItems, meId }: { initialItems:
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || "更新失败");
     await refresh();
+    show({ type: "success", message: "保存成功" });
   };
 
   return (
@@ -232,4 +236,3 @@ function EditForm({ item, meId, onSubmit }: { item: Item; meId: string; onSubmit
     </form>
   );
 }
-

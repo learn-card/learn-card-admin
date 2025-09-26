@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/toast";
 
 type Item = { id: string; title: string; wordsCount: number; coverUrl: string | null; bookId: string; tags: string[] | null; createdAt: string };
 
@@ -12,6 +13,8 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
   const [openCreate, setOpenCreate] = useState(false);
   const [editing, setEditing] = useState<Item | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<Item | null>(null);
+  const { show } = useToast();
 
   const refresh = async () => {
     const res = await fetch("/api/books");
@@ -29,6 +32,7 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || "创建失败");
     await refresh();
+    show({ type: "success", message: "创建成功" });
   };
 
   const updateBook = async (id: string, patch: Partial<Item> & { tagsText?: string }) => {
@@ -43,6 +47,7 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || "更新失败");
     await refresh();
+    show({ type: "success", message: "保存成功" });
   };
 
   const deleteBook = async (id: string) => {
@@ -51,6 +56,7 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || "删除失败");
     await refresh();
+    show({ type: "success", message: "删除成功" });
   };
 
   return (
@@ -89,18 +95,7 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
                 <td className="py-2">
                   <div className="flex items-center gap-3">
                     <button className="text-blue-600 hover:underline" onClick={() => setEditing(it)}>编辑</button>
-                    <button
-                      className="text-red-600 hover:underline"
-                      onClick={async () => {
-                        if (confirm("确定要删除该单词书吗？此操作不可恢复。")) {
-                          try {
-                            await deleteBook(it.id);
-                          } catch (e: any) {
-                            setError(e.message);
-                          }
-                        }
-                      }}
-                    >删除</button>
+                    <button className="text-red-600 hover:underline" onClick={() => setConfirmDelete(it)}>删除</button>
                   </div>
                 </td>
               </tr>
@@ -137,6 +132,28 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
               }
             }}
           />
+        </Modal>
+      )}
+
+      {confirmDelete && (
+        <Modal title="确认删除" onClose={() => setConfirmDelete(null)}>
+          <div className="space-y-4">
+            <p>确定要删除“{confirmDelete.title}”吗？此操作不可恢复。</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setConfirmDelete(null)}>取消</Button>
+              <Button
+                variant="destructive"
+                onClick={async () => {
+                  try {
+                    await deleteBook(confirmDelete.id);
+                    setConfirmDelete(null);
+                  } catch (e: any) {
+                    setError(e.message);
+                  }
+                }}
+              >删除</Button>
+            </div>
+          </div>
         </Modal>
       )}
     </div>
