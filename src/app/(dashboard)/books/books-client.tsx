@@ -45,6 +45,14 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
     await refresh();
   };
 
+  const deleteBook = async (id: string) => {
+    setError(null);
+    const res = await fetch(`/api/books/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || "删除失败");
+    await refresh();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -78,7 +86,23 @@ export default function BooksClient({ initialItems }: { initialItems: Item[] }) 
                 <td className="py-2 pr-3">{it.wordsCount}</td>
                 <td className="py-2 pr-3 text-zinc-600">{it.bookId}</td>
                 <td className="py-2 pr-3">{(it.tags ?? []).join(", ")}</td>
-                <td className="py-2"><button className="text-blue-600 hover:underline" onClick={() => setEditing(it)}>编辑</button></td>
+                <td className="py-2">
+                  <div className="flex items-center gap-3">
+                    <button className="text-blue-600 hover:underline" onClick={() => setEditing(it)}>编辑</button>
+                    <button
+                      className="text-red-600 hover:underline"
+                      onClick={async () => {
+                        if (confirm("确定要删除该单词书吗？此操作不可恢复。")) {
+                          try {
+                            await deleteBook(it.id);
+                          } catch (e: any) {
+                            setError(e.message);
+                          }
+                        }
+                      }}
+                    >删除</button>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -217,4 +241,3 @@ function EditForm({ item, onSubmit }: { item: Item; onSubmit: (patch: Partial<It
     </form>
   );
 }
-

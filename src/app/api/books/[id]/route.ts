@@ -26,3 +26,14 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
+export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+  const me = await getCurrentUser();
+  if (!me) return NextResponse.json({ error: "未登录" }, { status: 401 });
+  const { id } = params;
+  try {
+    await db.delete(books).where(eq(books.id, id));
+    return NextResponse.json({ ok: true });
+  } catch (e: any) {
+    return NextResponse.json({ error: "删除失败" }, { status: 400 });
+  }
+}
