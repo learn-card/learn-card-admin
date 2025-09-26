@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, timestamp, uuid, varchar, boolean } from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, text, timestamp, uuid, varchar, boolean, integer, json } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 // 角色枚举：system=系统管理员，admin=普通管理员
@@ -31,3 +31,14 @@ export type AdminUser = typeof adminUsers.$inferSelect;
 export type NewAdminUser = typeof adminUsers.$inferInsert;
 export type AdminSession = typeof adminSessions.$inferSelect;
 export type NewAdminSession = typeof adminSessions.$inferInsert;
+
+// Supabase 中的 words 表（public.words）
+// 注意列名大小写需与现有表一致（使用双引号），否则 Postgres 将区分大小写
+export const words = pgTable("words", {
+  wordRank: integer("wordRank").notNull(),
+  headWord: text("headWord"),
+  content: json("content"), // Supabase 定义为 json（非 jsonb）
+  bookId: text("bookId"),
+});
+
+export type Word = typeof words.$inferSelect;
