@@ -1,9 +1,13 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { hasAnyAdmin } from "@/lib/first-run";
+import { getCurrentUser } from "@/lib/auth";
 
 export default async function Home() {
-  const cookieStore = await cookies();
-  const auth = cookieStore.get("auth")?.value === "true";
-  if (auth) redirect("/books");
+  const exists = await hasAnyAdmin();
+  if (!exists) {
+    redirect("/signup");
+  }
+  const user = await getCurrentUser();
+  if (user) redirect("/books");
   redirect("/signin");
 }

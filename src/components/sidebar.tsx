@@ -14,16 +14,16 @@ function LogoutIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-export default function Sidebar({ email }: { email: string }) {
+export default function Sidebar({ email, role }: { email: string; role: "system" | "admin" }) {
   const pathname = usePathname();
   const router = useRouter();
 
   const isActive = useCallback((href: string) => pathname === href, [pathname]);
 
-  const onLogout = useCallback(() => {
-    // clear cookies
-    document.cookie = `auth=; path=/; max-age=0`;
-    document.cookie = `email=; path=/; max-age=0`;
+  const onLogout = useCallback(async () => {
+    try {
+      await fetch("/api/auth/signout", { method: "POST" });
+    } catch {}
     router.replace("/signin");
   }, [router]);
 
@@ -39,14 +39,16 @@ export default function Sidebar({ email }: { email: string }) {
         >
           单词书管理
         </Link>
-        <Link
-          href="/admin-users"
-          className={`mt-1 block rounded-md px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
-            isActive("/admin-users") ? "bg-zinc-100 dark:bg-zinc-800" : ""
-          }`}
-        >
-          管理员管理
-        </Link>
+        {role === "system" && (
+          <Link
+            href="/admin-users"
+            className={`mt-1 block rounded-md px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
+              isActive("/admin-users") ? "bg-zinc-100 dark:bg-zinc-800" : ""
+            }`}
+          >
+            管理员管理
+          </Link>
+        )}
       </nav>
       <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 flex items-center justify-between text-sm">
         <div className="truncate text-zinc-600 dark:text-zinc-300" title={email}>
@@ -64,4 +66,3 @@ export default function Sidebar({ email }: { email: string }) {
     </aside>
   );
 }
-
