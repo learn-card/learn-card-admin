@@ -42,3 +42,19 @@ export const words = pgTable("words", {
 });
 
 export type Word = typeof words.$inferSelect;
+
+// 单词书表 books
+export const books = pgTable("books", {
+  id: uuid("id").defaultRandom().primaryKey().notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  wordsCount: integer("words_count").notNull().default(0),
+  coverUrl: text("cover_url"),
+  bookId: varchar("book_id", { length: 128 }).notNull().unique(),
+  // 以 text[] 存储标签；UI 用逗号分隔字符串进行转换
+  tags: text("tags").array(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`now()`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(sql`now()`),
+});
+
+export type Book = typeof books.$inferSelect;
+export type NewBook = typeof books.$inferInsert;
